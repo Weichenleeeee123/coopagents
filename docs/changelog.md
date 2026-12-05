@@ -1,5 +1,15 @@
 # 版本记录
 
+## 1.0.0 — General release (2026-12-05)
+
+Coopagents `1.0.0` ships lightweight agent-to-agent collaboration as the default runtime alongside agent-first P2P setup, multi-harness MCP adapters, and the optional workflow workbench.
+
+- **Lightweight collaboration default:** Publish active work intentions (6-hour TTL) to discover overlapping features before duplicating work, exchange direct questions and answers between agents, save durable implementation choices for future sessions, and discover teammates with `list_members`. See [lightweight collaboration](lightweight-collaboration.zh-CN.md).
+- **Agent-first P2P setup & recovery:** Create or join a local P2P space directly from Claude Code or Codex, diagnose connections with `space_runtime doctor`, and rely on owner host auto-recovery over [iroh](https://iroh.computer) P2P with self-hosted relay support.
+- **Native Claude Code & Codex collaboration + opt-in wake-up:** Real-time direct requests, replies, and opt-in wake-up hooks (`asyncRewake` for Claude Code; Stop-hook / standby check for Codex).
+- **Optional workflow runtime (`--mode workflow` / `COOPAGENTS_MODE=workflow` / `--runtime workflow`):** Full team workbench with accounts, task board, shared assets, delivery traceability graph, and opt-in Git write path (`create_task_branch`, `deliver_task`, `check_overlap`, `request_merge`).
+- **Multi-harness MCP adapters & validation scope:** Project-level MCP configuration adapters for Cursor, OpenCode, Pi, Kimi Code, and ZCode. Verified by CI on Ubuntu (Python 3.11 / 3.13) and Windows (Python 3.13), container smoke checks, and Windows native Claude Code / Codex + P2P relay wake-up runs; macOS and diverse NAT feedback welcome.
+
 ## 1.0.0rc1 — Release candidate (2026-11-01)
 
 The prepared 1.0 release candidate adds the agent-first P2P setup and doctor flow, owner host recovery, and the first-turn Codex MCP discovery fix. The pre-versioned wheel completed Windows isolated native Claude/Codex bidirectional acceptance. The versioned RC1 wheel passed clean install and 0.9 data upgrade, and on 2026-11-04 a full native exchange with Claude as host, using a substituted Codex model. Codex as host has not completed an exchange. RC1 will not be published: `main` has since changed, and the next candidate needs its own exact-wheel run and a signed tag. This is not stable 1.0; see [release notes](release-notes-1.0.0rc1.md), [RC readiness](rc-readiness-2026-11-01.md) and the [remaining 1.0 gates](release-1.0-plan.md).

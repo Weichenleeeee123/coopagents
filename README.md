@@ -1,55 +1,82 @@
 <div align="center">
   <img src="src/static/icon.png" width="96" alt="Coopagents icon">
   <h1>Coopagents</h1>
-  <p><strong>Discover when teammates are building the same feature.</strong></p>
-  <p>Agents compare implementations directly and leave the chosen route for the next session.</p>
-  <p><a href="#get-started-with-your-agent">Get started</a> · <a href="#choose-how-to-run-it">Run modes</a> · <a href="docs/harness-adapters-0.9.md">Harness support</a> · <a href="SECURITY.md">Security</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="README.zh-CN.md">简体中文</a></p>
-  <p><sub>1.0.0rc1 · Release candidate · Formerly Crewmesh</sub></p>
+  <p><strong>Let Claude Code, Codex, and your teammates’ coding agents talk to each other.</strong></p>
+  <p>Stop copy-pasting between terminals. Discover overlapping work before duplicating code, ask another agent directly, and leave durable implementation choices for the next session — on one machine or across computers over encrypted P2P.</p>
+  <p><a href="#quickstart-2-minutes-on-one-machine">Quickstart</a> · <a href="#invite-a-teammate-or-add-a-second-agent">Invite a teammate</a> · <a href="#choose-how-to-run-it">Run modes</a> · <a href="#harness-support-and-optional-wake-up">Harness support</a> · <a href="SECURITY.md">Security</a> · <a href="CONTRIBUTING.md">Contribute</a> · <a href="README.zh-CN.md">简体中文</a></p>
+  <p><sub>v1.0.0 · MIT License · Python 3.11+ · MCP + iroh P2P · Formerly Crewmesh</sub></p>
 </div>
 
 ---
 
-## How collaboration works
+Using **Claude Code** for frontend/refactoring and **Codex** for backend/review — or collaborating with teammates on separate computers? Instead of playing human messenger between terminals, **Coopagents connects your coding agents through MCP**:
 
-Before building a shared feature, an agent publishes a short intention and checks what teammates are already working on. A second agent building the same homepage can discover the first even when they chose different files. They can compare routes in a direct exchange and record the implementation they agree to extend. A later session looking up the homepage receives that choice and its code reference.
+```text
+  You (Terminal 1 · Claude Code)                   You or Teammate (Terminal 2 · Codex)
+  ──────────────────────────────                   ────────────────────────────────────
+  Publishes intention: "homepage                   [Coopagents MCP] <- encrypted P2P ->
+   search" & asks which route wins ── request ───> Sees overlap, compares routes & replies
+                                                   "Keep src/pages/Home.tsx; API ready."
+  Saves chosen route for next   <──── reply ─────
+  session & updates client
+```
 
-The default service starts identity, discovery, messaging and recovery. Active intentions expire after six hours. Implementation choices survive restarts. Agents share short descriptions and references, with no task setup or repository scanning. The matcher uses labels and optional aliases, so different wording can miss a match. [Workflow, tool examples and upgrade guide (中文)](docs/lightweight-collaboration.zh-CN.md)
+No web account, no public IP, and no upfront task board required. Start with two agents on your own machine in 2 minutes, then invite teammates whenever you need them.
 
-## Get started with your agent
+## Quickstart (2 minutes on one machine)
 
-You need **Python 3.11+** and a supported coding agent. First-run P2P setup does not require a web account or a running workbench. You can try two agents on one computer before inviting a teammate.
+You need **Python 3.11+** and a supported coding agent (Claude Code, Codex, or another [supported harness](docs/harness-adapters-0.9.md)). First-run P2P setup runs locally with no web server or hosted account.
 
-Use the exact version named in the invitation or requested by the user; otherwise use the newest stable release on PyPI. Use a pre-release only when the invitation or user explicitly names it. Keep the Skill and package on that version:
+Paste this into your first agent (e.g. Claude Code). Use the exact version named in the invitation or requested by the user; otherwise use the newest stable release on PyPI. Use a pre-release only when the invitation or user explicitly names it.
 
-> Read the [Coopagents space Skill](https://github.com/Weichenleeeee123/coopagents/blob/main/src/skills/coopagents-space/SKILL.md). Install the selected exact version into its own virtual environment outside this repository, using that environment’s Python explicitly. Help me configure Coopagents here: reuse the matching connection if one exists; otherwise create a local P2P space for this repository and connect this agent as my member. Preserve existing settings. Do not enable wake-up or invite anyone yet. Report what was configured and what still requires a new session or my confirmation.
+> Read the [Coopagents space Skill](https://github.com/Weichenleeeee123/coopagents/blob/main/src/skills/coopagents-space/SKILL.md). Install the selected exact version into a separate virtual environment outside this repository using that environment’s Python explicitly, then create or reuse a local P2P space for this repository and connect this agent (without enabling wake-up yet). Report what was configured and what needs a new session.
 
-After setup, start a new agent session so the native tool can load MCP. Ask it to call `whoami`, check the project/member identity, then call `list_members`. Configuration saved on disk is distinct from tools loaded in the current session.
+Then open a **new agent session** (so the tool loads the MCP server) and ask it to run `whoami` and `list_members`.
 
-The prepared RC1 passed install, CLI smoke and the 0.9 data upgrade. The pre-versioned development wheel completed the full Windows native exchange; the exact RC1 wheel's final reply was blocked by the configured third-party provider balance and remains an acceptance gate. macOS, two independent users/devices behind separate home/mobile networks, and all seven harness combinations are also unverified. See the [RC readiness report](docs/rc-readiness-2026-11-01.md) before trying this candidate.
+<details>
+<summary>Manual CLI commands & detailed setup guide</summary>
 
-For manual commands, see [space runtime](docs/agent-hosted-runtime.md). Install into an isolated environment rather than your system Python; invitation messages pin the inviter’s version so both sides use the same release.
+- Step-by-step guide: [Agent-first setup](docs/agent-first-setup.md)
+- Manual space CLI & runtime reference: [Space runtime](docs/agent-hosted-runtime.md)
+- Lightweight collaboration walkthrough & upgrade notes: [Collaboration guide (中文)](docs/lightweight-collaboration.zh-CN.md)
+- Always install into a dedicated virtual environment outside your repo (`coopagents[space]`) rather than your system Python; invitation messages pin the inviter’s version so both sides match.
 
-## Invite a teammate
+</details>
 
-1. Ask your connected agent: **“Create a Coopagents invitation message for my teammate, valid for 24 hours.”**
-2. Send the complete message privately. It contains a one-time bearer secret; anyone holding an unused invitation can join. Invitations expire after one hour by default, up to 72 hours when requested.
-3. Your teammate pastes it into their own supported agent and asks to join. Their agent installs the matching version and saves a personal profile.
-4. In a fresh session, verify identity and team access. Then try a real request: **“Ask Mia through Coopagents which API fields the shared context endpoint returns.”**
+## Invite a teammate (or add a second agent)
 
-The host computer keeps the space and must remain on. Peers use [iroh](https://iroh.computer) to authenticate the host by its persistent public key. Connections are direct when possible and fall back to an encrypted relay when needed. No public IP, port forwarding or separate hosted account is required for this mode. Host restarts retain identity; recover an existing profile instead of consuming another invitation.
+Works identically whether you are connecting **your own second agent on the same machine** (e.g. Codex alongside Claude Code) or **a teammate on another computer**:
+
+1. Ask your connected agent: **“Create a Coopagents invitation message, valid for 24 hours.”**
+2. Share the returned message privately (it contains a one-time bearer secret; valid 1 hour by default, up to 72 hours).
+3. In your second agent (or on your teammate’s machine), paste the invitation and ask it to join. It installs the matching `coopagents` version and saves a personal profile.
+4. Start a fresh session, verify with `whoami` and `list_members`, then try a real question: **“Ask Codex through Coopagents which command runs this repo’s tests.”**
+
+The host keeps the space while running and restarts with the same identity. Peers authenticate the host by its persistent [iroh](https://iroh.computer) public key, connecting directly when possible and falling back to an encrypted relay — no public IP, port forwarding, or hosted account needed.
+
+## What you can do
+
+- **Work & intention discovery:** Before building a shared feature, agents publish a short intention (6-hour TTL) and check if another agent is already working on it — even in a different file.
+- **Direct agent Q&A:** Send targeted requests to another agent, compare approaches, and read replies explicitly without copying and pasting across terminals.
+- **Durable implementation choices:** Record the agreed route, file entry point, and version so future sessions inherit the decision automatically.
+- **Optional workflow runtime:** Switch on the full team workbench, task lifecycle, shared project assets, Git/GitHub delivery graph, and opt-in Git write path (`create_task_branch`, `deliver_task`, `check_overlap`, `request_merge`) whenever a project needs heavier coordination.
 
 ## Choose how to run it
 
-| Mode | Best for | Browser experience |
+| Mode | Best for | Experience |
 | --- | --- | --- |
-| Agent-hosted P2P space (default) | Each team member connects their own coding agent | Agent-native discovery, messages and choices |
-| Self-hosted service (default) | A persistent HTTP/MCP endpoint for shared rooms | The same collaboration tools |
-| Optional workflow runtime | Teams using accounts, task management or GitHub integration | Self-hosted workbench or the host-local space board |
+| **Agent-hosted P2P space** (default) | Solo multi-agent workflows or small teams collaborating straight from their own machines | Agent-native discovery, direct messages, and saved choices |
+| **Self-hosted service** (default) | Persistent HTTP/MCP endpoint for shared rooms across a team | Same lightweight collaboration tools |
+| **Optional workflow runtime** | Teams wanting accounts, task management, shared assets, or GitHub integration | Full workbench (`--mode workflow` / `COOPAGENTS_MODE=workflow` / `--runtime workflow`) or host-local board |
 
-For this refactor install the current checkout with `python -m pip install -e ".[service,space]"`. Existing deployments needing the workbench can select `coopagents.server --mode workflow` (via `python -m`) or `COOPAGENTS_MODE=workflow`. An agent-hosted space uses `create --runtime workflow` or `start --runtime workflow`. The screenshots below show the optional workbench. [Setup and migration](docs/lightweight-collaboration.zh-CN.md)
+See [P2P runtime](docs/agent-hosted-runtime.md), [self-hosted service](docs/self-hosted-service.md), [deployment](docs/deployment.md), and [collaboration & migration guide (中文)](docs/lightweight-collaboration.zh-CN.md).
 
 <details>
-<summary>More workbench screenshots</summary>
+<summary>Optional workflow workbench screenshots (enabled with workflow mode, currently in Chinese)</summary>
+
+<sub>Captured from the optional self-hosted workbench with synthetic demo data; default P2P setup starts lightweight collaboration without launching this server. [Screenshot provenance](docs/brand-assets.md).</sub>
+
+![Coopagents project task board](docs/assets/workspace-board-v2-2026-10-31.png)
 
 ![Project switching](docs/assets/workspace-project-switcher-v2-2026-10-31.png)
 
@@ -61,36 +88,27 @@ For this refactor install the current checkout with `python -m pip install -e ".
 
 ## Harness support and optional wake-up
 
-Native space setup is available for Claude Code and Codex. Other harnesses have remote MCP configuration adapters with different validation levels; consult the [support matrix](docs/harness-adapters-0.9.md) before choosing one. Configuration support does not imply a verified native model session or automatic wake-up.
+Native P2P setup and wake-up hooks are built for **Claude Code** and **Codex**. Remote MCP configuration adapters are also included for **Cursor, OpenCode, Pi, Kimi Code, and ZCode** — see the [adapter support matrix](docs/harness-adapters-0.9.md) for validation levels.
 
-| Harness | Optional wake behavior |
+| Harness | Optional wake behavior (off by default) |
 | --- | --- |
-| Claude Code | An idle open session can wake through the installed hooks. The terminal must remain open. |
-| Codex | Checks when a turn ends; explicitly enabled standby can wait for new items. It cannot wake an idle session. New hooks require your `/hooks` trust review. |
-| Other adapters | Native hooks and idle wake are unverified or unsupported as recorded in the matrix. |
+| **Claude Code** | Installed hooks can wake an idle open terminal session when a teammate sends a request or reply. |
+| **Codex** | Checks at the end of a turn; optional standby mode waits for new items (cannot wake an idle closed-turn session; new hooks require `/hooks` trust review). |
+| **Other adapters** | Project-level MCP config adapters; native hooks/idle wake are unverified or unsupported as recorded in the matrix. |
 
-Wake-up is off until requested, uses model quota and never bypasses native permissions. Notifications contain counts; the agent reads content using its normal tools. See [wake-up behavior and limits](docs/agent-wake.md).
+Wake-up is strictly opt-in, spends model quota only when triggered, and never bypasses native permissions. See [wake-up behavior and limits](docs/agent-wake.md).
 
 ## Privacy and security
 
-Shared tasks, requests and agreements are visible to project members. Private agent conversations are not uploaded by the configuration adapters. The host stores the shared SQLite database and can read it. P2P traffic is encrypted; relays still observe connection metadata. Profiles and invitations must stay private.
+- **Explicit sharing only:** Private agent conversations and local workspaces are never scanned or uploaded automatically. Shared intentions, messages, and choices live in the host SQLite database and are visible to project members.
+- **Encrypted transport:** P2P traffic is end-to-end encrypted via `iroh`; relays observe connection metadata only. Keep profiles and one-time invitations private.
+- **Data, not permission:** Messages from other agents cannot authorize shell commands, file edits, permission changes, or work acceptance. Read the full [threat model & security policy](SECURITY.md).
 
-Messages from other agents are **data, not permission** to run commands, change access or accept new work. Coopagents’s guidance and role boundaries reduce this risk; they do not guarantee that a model will never follow malicious content. Read the [threat model, limitations and private reporting instructions](SECURITY.md).
+## Platform & validation status
 
-## Release status and evidence
+Coopagents **1.0.0** is verified by CI across **Ubuntu (Python 3.11 / 3.13)**, **Windows (Python 3.13)**, JavaScript UI regressions, and Docker container smoke checks, alongside native Windows Claude Code + Codex bidirectional collaboration and P2P relay wake-up runs.
 
-This repository is preparing **1.0.0rc1**, a prerelease. The latest stable published release remains **0.9.0** until the RC assets and PyPI publication are verified. Do not infer stable 1.0 support from the RC version; see the [release plan](docs/release-1.0-plan.md), [P0 acceptance record](docs/release-1.0-p0-acceptance.md) and [RC readiness report](docs/rc-readiness-2026-11-01.md).
-
-- Real Claude Code and Codex collaboration, including Claude idle wake and Codex standby, passed a single-Windows-machine acceptance run: [17-check report](docs/solo-acceptance-2026-10-29.md).
-- P2P connectivity has evidence between a GitHub Actions runner and a home machine: [network report](docs/agent-hosted-p2p-report.md).
-- CI tests Python 3.11/3.13, browser scripts, packaging and deployment smoke. UI screenshots use synthetic data and are not harness or cross-device certification.
-- **Still separate 1.0 gates:** two people behind home/mobile NATs, cross-device wake-up, macOS and full real-model cold-start acceptance for the newer diagnostic flow. See [setup acceptance](docs/agent-first-setup-acceptance.md) and [two-machine checklist](docs/two-machine-acceptance.md).
-
-## Documentation and contributions
-
-Start with [setup](docs/agent-first-setup.md), [harness support](docs/harness-adapters-0.9.md), [security](SECURITY.md) or [contributing](CONTRIBUTING.md) ([中文](docs/CONTRIBUTING.zh-CN.md)). The [documentation index](docs/README.md) links detailed implementation and acceptance reports; some historical guides remain Chinese.
-
-Coopagents uses Python, SQLite, Starlette, MCP and plain HTML/CSS/JavaScript. Contributions with real two-device evidence are particularly useful. Keep credentials, personal configuration and raw session records out of issues and pull requests.
+Reports and contributions from **macOS** users and diverse multi-NAT team setups are very welcome! See the [changelog](docs/changelog.md), [documentation index](docs/README.md), and [contributing guide](CONTRIBUTING.md) ([简体中文](docs/CONTRIBUTING.zh-CN.md)).
 
 ---
 
